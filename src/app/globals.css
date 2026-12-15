@@ -1,0 +1,250 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/forms";
+
+/* Class-based dark mode, matching the Stitch design source. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* ---- Base tokens (project setup) ---- */
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --color-primary: #0f766e;
+  --color-background: #f6faf9;
+  --color-surface: #ffffff;
+  --color-outline: #d5e2e0;
+  --color-foreground: #183431;
+  --color-muted: #4b6361;
+
+  --color-allergies: #b42332;
+  --color-medications: #1d4ed8;
+  --color-decisions: #0f766e;
+  --color-reasons: #6d28d9;
+  --color-follow-ups: #92400e;
+  --color-owners: #475569;
+
+  /* ---- Stitch design tokens (Clinic Decision Memory) ---- */
+  --color-on-primary: #ffffff;
+  --color-primary-light: #ccfbf1;
+  --color-on-primary-light: #115e59;
+  --color-accent: #2563eb;
+  --color-on-accent: #ffffff;
+  --color-cyan-accent: #06b6d4;
+  --color-ai-surface: #eff6ff;
+  --color-on-ai-surface: #1e3a8a;
+  --color-ai-border: #bfdbfe;
+  --color-hero-dark: #0b1220;
+  --color-on-hero-dark: #f8fafc;
+  --color-hero-dark-muted: #94a3b8;
+
+  --color-success: #15803d;
+  --color-on-success: #ffffff;
+  --color-success-container: #dcfce7;
+  --color-on-success-container: #14532d;
+  --color-warning: #b45309;
+  --color-on-warning: #ffffff;
+  --color-warning-container: #fef3c7;
+  --color-on-warning-container: #78350f;
+  --color-danger: #dc2626;
+  --color-on-danger: #ffffff;
+  --color-danger-container: #fee2e2;
+  --color-on-danger-container: #7f1d1d;
+  --color-info: #0369a1;
+  --color-on-info: #ffffff;
+  --color-info-container: #e0f2fe;
+  --color-on-info-container: #0c4a6e;
+
+  --color-cat-allergy: #dc2626;
+  --color-cat-allergy-bg: #fee2e2;
+  --color-cat-allergy-text: #991b1b;
+  --color-cat-medication: #7c3aed;
+  --color-cat-medication-bg: #f3e8ff;
+  --color-cat-medication-text: #5b21b6;
+  --color-cat-decision: #0f766e;
+  --color-cat-decision-bg: #ccfbf1;
+  --color-cat-decision-text: #115e59;
+  --color-cat-reason: #4f46e5;
+  --color-cat-reason-bg: #e0e7ff;
+  --color-cat-reason-text: #3730a3;
+  --color-cat-followup: #d97706;
+  --color-cat-followup-bg: #fef3c7;
+  --color-cat-followup-text: #92400e;
+  --color-cat-owner: #475569;
+  --color-cat-owner-bg: #f1f5f9;
+  --color-cat-owner-text: #334155;
+  --color-cat-context: #0284c7;
+  --color-cat-context-bg: #e0f2fe;
+  --color-cat-context-text: #075985;
+
+  --color-light-background: #f8fafc;
+  --color-light-on-background: #0f172a;
+  --color-light-surface: #ffffff;
+  --color-light-on-surface: #0f172a;
+  --color-light-surface-subtle: #f1f5f9;
+  --color-light-on-surface-subtle: #475569;
+  --color-light-outline: #e2e8f0;
+  --color-light-outline-strong: #cbd5e1;
+
+  --color-dark-background: #0b1220;
+  --color-dark-on-background: #f8fafc;
+  --color-dark-surface: #111827;
+  --color-dark-on-surface: #f8fafc;
+  --color-dark-surface-subtle: #1e293b;
+  --color-dark-on-surface-subtle: #94a3b8;
+  --color-dark-outline: #1e293b;
+  --color-dark-outline-strong: #334155;
+
+  --font-display: "Inter Variable", system-ui, sans-serif;
+  --font-headline: "Inter Variable", system-ui, sans-serif;
+  --font-title: "Inter Variable", system-ui, sans-serif;
+  --font-body: "Inter Variable", system-ui, sans-serif;
+  --font-label: "Inter Variable", system-ui, sans-serif;
+  --font-caption: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 48px;
+  --spacing-page-margin: 24px;
+
+  --text-display-lg: 64px;
+  --text-display-lg--line-height: 72px;
+  --text-display-lg--letter-spacing: -1.5px;
+  --text-display-lg--font-weight: 700;
+  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile--line-height: 38px;
+  --text-display-lg-mobile--letter-spacing: -0.5px;
+  --text-display-lg-mobile--font-weight: 700;
+  --text-display-md: 44px;
+  --text-display-md--line-height: 52px;
+  --text-display-md--letter-spacing: -1px;
+  --text-display-md--font-weight: 700;
+  --text-display-md-mobile: 28px;
+  --text-display-md-mobile--line-height: 34px;
+  --text-display-md-mobile--letter-spacing: -0.5px;
+  --text-display-md-mobile--font-weight: 700;
+  --text-headline-lg: 28px;
+  --text-headline-lg--line-height: 36px;
+  --text-headline-lg--letter-spacing: -0.5px;
+  --text-headline-lg--font-weight: 600;
+  --text-headline-md: 22px;
+  --text-headline-md--line-height: 30px;
+  --text-headline-md--letter-spacing: -0.25px;
+  --text-headline-md--font-weight: 600;
+  --text-title-lg: 18px;
+  --text-title-lg--line-height: 26px;
+  --text-title-lg--letter-spacing: -0.15px;
+  --text-title-lg--font-weight: 600;
+  --text-title-md: 16px;
+  --text-title-md--line-height: 24px;
+  --text-title-md--letter-spacing: 0px;
+  --text-title-md--font-weight: 600;
+  --text-body-lg: 15px;
+  --text-body-lg--line-height: 24px;
+  --text-body-lg--letter-spacing: 0px;
+  --text-body-lg--font-weight: 400;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 22px;
+  --text-body-md--letter-spacing: 0px;
+  --text-body-md--font-weight: 400;
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: 0px;
+  --text-label-lg--font-weight: 500;
+  --text-label-md: 13px;
+  --text-label-md--line-height: 18px;
+  --text-label-md--letter-spacing: 0px;
+  --text-label-md--font-weight: 500;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.1px;
+  --text-label-sm--font-weight: 500;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-caption--letter-spacing: 0.1px;
+  --text-caption--font-weight: 400;
+  --text-mono-sm: 12px;
+  --text-mono-sm--line-height: 16px;
+  --text-mono-sm--letter-spacing: 0px;
+  --text-mono-sm--font-weight: 500;
+}
+
+/* Motion tokens from the design (durations and easings). */
+@utility duration-state-change {
+  transition-duration: 120ms;
+}
+@utility duration-surface-enter {
+  transition-duration: 240ms;
+}
+@utility duration-surface-exit {
+  transition-duration: 150ms;
+}
+@utility duration-micro-spark {
+  transition-duration: 320ms;
+}
+@utility ease-state-change {
+  transition-timing-function: ease-out;
+}
+@utility ease-surface-enter {
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+@utility ease-surface-exit {
+  transition-timing-function: cubic-bezier(0.3, 0, 1, 1);
+}
+@utility ease-micro-spark {
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Subtle dot grid used behind the dashboard. */
+.dot-bg {
+  background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Signed-in pages: line the disclaimer up with the content column (beside the
+   sidebar) instead of running under it. */
+@media (min-width: 768px) {
+  body:has([data-app-shell]) > footer {
+    margin-left: 5rem;
+  }
+}
+@media (min-width: 1024px) {
+  body:has([data-app-shell]) > footer {
+    margin-left: 16rem;
+  }
+}
+
+/* Keep the fixed mobile bottom navigation from covering the disclaimer. */
+@media (max-width: 767px) {
+  body:has([data-app-shell]) > footer {
+    padding-bottom: 5.5rem;
+  }
+}
+
+/* Landing page motion (from the Stitch hero). */
+@keyframes aurora-shift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.7; }
+  50% { transform: translate3d(2%, -3%, 0) scale(1.06); opacity: 0.9; }
+}
+@keyframes split-reveal {
+  from { opacity: 0; transform: translateY(14px); filter: blur(4px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+.aurora-blob { animation: aurora-shift 12s ease-in-out infinite; }
+.split-word { display: inline-block; animation: split-reveal 600ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.tilted-card { transition: transform 240ms cubic-bezier(0.2, 0, 0, 1); transform-style: preserve-3d; }
+@media (prefers-reduced-motion: reduce) {
+  .aurora-blob, .split-word { animation: none !important; }
+  .tilted-card { transition: none !important; transform: none !important; }
+}
