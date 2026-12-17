@@ -3,16 +3,17 @@ import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Card, { SectionCard } from "@/components/ui/Card";
 import Icon from "@/components/ui/Icon";
-import { getNote, overviews } from "@/data/clinical";
-
 const viewAll = "text-label-md text-primary hover:underline";
 const row = "p-3 rounded-md bg-light-background border border-light-outline";
 
+function Empty({ children }) {
+  return <p className="text-body-md text-light-on-surface-subtle">{children}</p>;
+}
+
 /** Body of the patient overview tab (Stitch screen 10). */
-export default function PatientOverview({ patient }) {
-  const data = overviews[patient.id];
+export default function PatientOverview({ patient, overview: data }) {
   const base = `/patients/${patient.id}`;
-  const notes = data.recentNotes.map((id) => getNote(patient.id, id)).filter(Boolean);
+  const notes = data.notes;
 
   return (
     <main className="flex-1 p-gutter-md lg:p-gutter-lg max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
@@ -37,16 +38,17 @@ export default function PatientOverview({ patient }) {
             }
           >
             <div className="flex flex-col gap-gutter-sm">
+              {data.snapshot.length ? null : <Empty>No memory recorded yet.</Empty>}
               {data.snapshot.map((m) => (
-                <div key={m.text} className={`${row} flex items-start justify-between gap-gutter-sm`}>
+                <div key={m.id} className={`${row} flex items-start justify-between gap-gutter-sm`}>
                   <div className="flex flex-col gap-1">
                     <Badge tone={m.tone} className="self-start">
                       {m.category}
                     </Badge>
                     <p className="text-body-md text-light-on-surface">{m.text}</p>
                   </div>
-                  <Badge tone="success" className="shrink-0">
-                    Verified
+                  <Badge tone={m.verified ? "success" : "warning"} className="shrink-0">
+                    {m.verified ? "Verified" : "Unverified"}
                   </Badge>
                 </div>
               ))}
@@ -62,8 +64,9 @@ export default function PatientOverview({ patient }) {
             }
           >
             <div className="flex flex-col gap-gutter-sm">
+              {data.decisions.length ? null : <Empty>No decisions recorded yet.</Empty>}
               {data.decisions.map((d) => (
-                <div key={d.text} className={`${row} flex flex-col gap-1`}>
+                <div key={d.id} className={`${row} flex flex-col gap-1`}>
                   <div className="flex items-center justify-between gap-2">
                     <Badge tone="decision">Decision</Badge>
                     <span className="text-caption text-light-on-surface-subtle">{d.date}</span>
@@ -84,6 +87,7 @@ export default function PatientOverview({ patient }) {
             }
           >
             <div className="flex flex-col gap-gutter-sm">
+              {notes.length ? null : <Empty>No visit notes yet.</Empty>}
               {notes.map((n) => (
                 <Link key={n.id} href={`${base}/notes/${n.id}`} className={`${row} flex flex-col gap-1 hover:border-primary`}>
                   <div className="flex items-center justify-between gap-2">
@@ -91,7 +95,7 @@ export default function PatientOverview({ patient }) {
                     <Badge tone={n.statusTone}>{n.detailStatus}</Badge>
                   </div>
                   <p className="text-caption text-light-on-surface-subtle">
-                    {n.when.split(" · ")[0]} · {n.byline.split(" (")[0]} · {n.brief ?? n.preview}
+                    {n.when} · {n.byline} · {n.brief}
                   </p>
                 </Link>
               ))}
@@ -103,9 +107,12 @@ export default function PatientOverview({ patient }) {
               <Icon name="sparkles" className="w-4 h-4" />
               <h2 className="font-title text-title-lg text-on-ai-surface">Recent copilot questions</h2>
             </div>
-            {data.questions.map((q) => (
+            {data.questions.length ? null : (
+              <p className="text-body-md text-light-on-surface-subtle">No copilot questions yet.</p>
+            )}
+            {data.questions.map((q, i) => (
               <div
-                key={q.q}
+                key={`${i}-${q.q}`}
                 className="p-3 rounded bg-light-surface border border-ai-border flex items-center justify-between gap-gutter-sm"
               >
                 <p className="text-body-md text-light-on-surface">&ldquo;{q.q}&rdquo;</p>

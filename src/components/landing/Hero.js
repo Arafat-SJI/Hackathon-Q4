@@ -1,5 +1,6 @@
-import Link from "next/link";
+import { Suspense } from "react";
 import Image from "next/image";
+import { HeroCta, HeroCtaLink } from "@/components/landing/AuthLinks";
 import Icon from "@/components/ui/Icon";
 import RotatingWord from "@/components/landing/RotatingWord";
 import TiltedCard from "@/components/landing/TiltedCard";
@@ -42,13 +43,9 @@ export default function Hero() {
             <span className="text-on-hero-dark font-medium">before every AI answer</span>.
           </p>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-md pt-gutter-xs">
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center justify-center gap-gutter-sm px-6 py-3.5 min-h-[48px] rounded bg-primary text-on-primary text-label-lg shadow-lg hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-accent"
-            >
-              <span>Open the app</span>
-              <Icon name="arrow-right" className="w-4 h-4" />
-            </Link>
+            <Suspense fallback={<HeroCtaLink />}>
+              <HeroCta />
+            </Suspense>
             <a
               href="#demo-proof"
               className="inline-flex items-center justify-center gap-gutter-sm px-6 py-3.5 min-h-[48px] rounded bg-dark-surface-subtle text-on-hero-dark border border-dark-outline-strong text-label-lg hover:bg-dark-surface"

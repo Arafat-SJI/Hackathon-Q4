@@ -1,7 +1,8 @@
 import Link from "next/link";
 import Icon from "@/components/ui/Icon";
 
-const BASE = "inline-flex items-center justify-center gap-1.5 whitespace-nowrap";
+const BASE =
+  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed";
 
 // Class strings are taken from the Stitch designs.
 export const buttonVariants = {
@@ -30,7 +31,7 @@ export const buttonVariants = {
 
 /**
  * Visual button. Renders a Next <Link> when `href` is set, otherwise a
- * <button type="button"> (design only: buttons do not submit anything yet).
+ * <button type="button"> (pass type="submit" for form submit buttons).
  */
 export default function Button({
   variant = "primary",

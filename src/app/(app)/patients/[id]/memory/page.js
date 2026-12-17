@@ -1,16 +1,26 @@
-import { notFound } from "next/navigation";
 import { MemoryPanel } from "@/components/memory/MemoryViews";
-import { memoryFor } from "@/data/clinical";
-import { getPatient, patients } from "@/data/patients";
-
-export function generateStaticParams() {
-  return patients.map((p) => ({ id: p.id }));
-}
+import { listMemory } from "@/lib/db/memory";
+import { loadTabPatient } from "@/lib/db/patient-tabs";
 
 export const metadata = { title: "Memory panel · Clinic Decision Memory" };
 
-export default async function PatientMemoryPage({ params }) {
-  const { id } = await params;
-  if (!getPatient(id)) notFound();
-  return <MemoryPanel patientId={id} items={memoryFor(id)} />;
+export default async function PatientMemoryPage({ params, searchParams }) {
+  const [{ id }, search] = await Promise.all([params, searchParams]);
+  const { ctx, patient } = await loadTabPatient(id);
+  const q = typeof search.q === "string" ? search.q.slice(0, 80) : "";
+  const showForgotten = search.status === "all";
+  const { counts, items } = await listMemory(ctx, patient.id, { status: showForgotten ? "all" : "active", q });
+  return (
+    <MemoryPanel
+      patientId={id}
+      items={items}
+      counts={counts}
+      filters={{
+        q,
+        showForgotten,
+        adding: search.add === "1" && !patient.archived,
+        selectedId: typeof search.item === "string" ? search.item : null,
+      }}
+    />
+  );
 }
