@@ -1,4 +1,7 @@
+import { Suspense } from "react";
 import Link from "next/link";
+import { NavAuthLinks, SignedOutNavLinks } from "@/components/landing/AuthLinks";
+import MobileMenu from "@/components/landing/MobileMenu";
 import Icon from "@/components/ui/Icon";
 
 const links = [
@@ -37,27 +40,15 @@ export default function LandingNav() {
           ))}
         </div>
         <div className="hidden md:flex items-center gap-gutter-sm">
-          <Link
-            href="/login"
-            className="px-4 py-2 rounded text-label-lg text-light-on-surface hover:bg-light-surface-subtle transition duration-state-change"
-          >
-            Sign in
-          </Link>
-          <Link
-            href="/signup"
-            className="inline-flex items-center gap-gutter-xs px-4 py-2 rounded bg-primary text-on-primary text-label-lg shadow-sm hover:opacity-95 transition duration-state-change"
-          >
-            <span>Get started</span>
-            <Icon name="arrow-right" className="w-4 h-4" />
-          </Link>
+          <Suspense fallback={<SignedOutNavLinks />}>
+            <NavAuthLinks />
+          </Suspense>
         </div>
-        <button
-          type="button"
-          aria-label="Open menu"
-          className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded border border-light-outline text-light-on-surface"
-        >
-          <Icon name="menu" className="w-5 h-5" />
-        </button>
+        <MobileMenu links={links}>
+          <Suspense fallback={<SignedOutNavLinks />}>
+            <NavAuthLinks />
+          </Suspense>
+        </MobileMenu>
       </nav>
     </header>
   );

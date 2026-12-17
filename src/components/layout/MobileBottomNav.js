@@ -37,13 +37,15 @@ export default function MobileBottomNav() {
               {item.label}
             </Link>
           ))}
-          <Link
-            href="/login"
-            className="flex items-center gap-gutter-sm px-3 py-2.5 min-h-11 rounded text-label-lg text-light-on-surface-subtle hover:bg-light-surface-subtle"
-          >
-            <Icon name="log-out" className="w-4 h-4" />
-            Sign out
-          </Link>
+          <form action="/auth/signout" method="post">
+            <button
+              type="submit"
+              className="w-full flex items-center gap-gutter-sm px-3 py-2.5 min-h-11 rounded text-label-lg text-light-on-surface-subtle hover:bg-light-surface-subtle"
+            >
+              <Icon name="log-out" className="w-4 h-4" />
+              Sign out
+            </button>
+          </form>
         </div>
       ) : null}
       <nav

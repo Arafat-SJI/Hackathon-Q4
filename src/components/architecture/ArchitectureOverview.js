@@ -1,3 +1,4 @@
+import LiveStatus from "@/components/architecture/LiveStatus";
 import { dataModel, loopSteps } from "@/data/global";
 
 const LOOP = {
@@ -23,10 +24,13 @@ const LOOP = {
 
 const PANEL = "bg-light-surface border border-light-outline rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-sm";
 
-/** Memory-first architecture overview (Stitch screen 26). */
-export default function ArchitectureOverview() {
+/** Memory-first architecture overview (Stitch screen 26) with live status from getArchitectureStatus(). */
+export default function ArchitectureOverview({ status }) {
+  const tables = new Map((status?.tables ?? []).map((t) => [t.name, t]));
   return (
     <main className="flex-1 p-gutter-md lg:p-gutter-xl max-w-7xl w-full mx-auto flex flex-col gap-gutter-xl">
+      {status ? <LiveStatus initial={status} /> : null}
+
       <section className={`${PANEL} gap-gutter-md`}>
         <h2 className="font-title text-title-lg text-light-on-surface">Memory-first retrieval loop</h2>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-gutter-md">
@@ -50,6 +54,11 @@ export default function ArchitectureOverview() {
             <div key={name} className="bg-light-surface border border-light-outline rounded-lg p-gutter-md shadow-sm">
               <h3 className="font-mono text-mono-sm text-primary mb-2">{name}</h3>
               <p className="text-caption text-light-on-surface-subtle break-words">{cols}</p>
+              {tables.has(name) ? (
+                <p className="text-label-sm text-light-on-surface mt-2 tabular-nums">
+                  {new Intl.NumberFormat("en-US").format(tables.get(name).rows)} rows · RLS {tables.get(name).rls ? "on" : "off"}
+                </p>
+              ) : null}
             </div>
           ))}
         </div>

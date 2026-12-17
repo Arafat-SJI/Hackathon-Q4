@@ -49,14 +49,16 @@ export default function AppSidebar() {
         <p className="hidden lg:block text-caption text-light-on-surface-subtle">
           Decision-support &amp; memory aid only. Not for diagnosis or prescribing.
         </p>
-        <Link
-          href="/login"
-          title="Sign out"
-          className="flex items-center gap-gutter-sm px-3 py-2 min-h-11 rounded max-lg:justify-center text-light-on-surface-subtle hover:bg-light-surface-subtle hover:text-light-on-surface"
-        >
-          <Icon name="log-out" className="w-4 h-4 shrink-0" />
-          <span className="hidden lg:inline text-label-md">Sign out</span>
-        </Link>
+        <form action="/auth/signout" method="post">
+          <button
+            type="submit"
+            title="Sign out"
+            className="w-full flex items-center gap-gutter-sm px-3 py-2 min-h-11 rounded max-lg:justify-center text-light-on-surface-subtle hover:bg-light-surface-subtle hover:text-light-on-surface"
+          >
+            <Icon name="log-out" className="w-4 h-4 shrink-0" />
+            <span className="hidden lg:inline text-label-md">Sign out</span>
+          </button>
+        </form>
       </div>
     </aside>
   );

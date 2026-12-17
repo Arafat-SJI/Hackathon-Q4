@@ -6,9 +6,6 @@
 // ONE <AppTopBar /> from `(app)/layout.js`; it looks up what to show here, so
 // pages never repeat the shell.
 
-import { getPatient } from "@/data/patients";
-import { getChatSession, getMemoryItem, getNote } from "@/data/clinical";
-
 // Sample ids used by the dynamic detail routes.
 export const sampleIds = {
   noteA: "session-a",
@@ -16,6 +13,10 @@ export const sampleIds = {
   memory: "penicillin-allergy",
   chat: "session-b",
 };
+
+// Server-provided lookup (see ShellUser): patients keyed by UUID and by sample slug.
+const NO_DATA = { patients: {}, nextPatientCode: "P-0001", notes: {}, memory: {}, chats: {}, userName: "" };
+const slugOf = (data, id) => data.patients[id]?.sampleKey ?? id;
 
 const patientSub = (p) =>
   `${p.code}${p.allergies.length ? ` · Allergy: ${p.allergies.join(", ")}` : ""}`;
@@ -35,20 +36,20 @@ const MATCHERS = [
 
   [
     /^\/patients\/new$/,
-    () => ({
+    (_m, data) => ({
       kind: "title",
       wide: true,
       back: { href: "/patients", label: "Back to patients" },
       title: "Add patient",
       titleStyle: "headline-md",
-      meta: "Auto ID: P-0016",
+      meta: `Auto ID: ${data.nextPatientCode}`,
     }),
   ],
 
   [
     /^\/patients\/([^/]+)$/,
-    (m) => {
-      const p = getPatient(m[1]);
+    (m, data) => {
+      const p = data.patients[m[1]];
       return {
         kind: "breadcrumb",
         crumbs: [{ label: "Patients", href: "/patients" }, { label: p?.name ?? "Patient" }],
@@ -59,8 +60,8 @@ const MATCHERS = [
 
   [
     /^\/patients\/([^/]+)\/edit$/,
-    (m) => {
-      const p = getPatient(m[1]);
+    (m, data) => {
+      const p = data.patients[m[1]];
       return {
         kind: "title",
         wide: true,
@@ -74,8 +75,8 @@ const MATCHERS = [
 
   [
     /^\/patients\/([^/]+)\/notes$/,
-    (m) => {
-      const p = getPatient(m[1]);
+    (m, data) => {
+      const p = data.patients[m[1]];
       return {
         kind: "title",
         wide: true,
@@ -91,15 +92,18 @@ const MATCHERS = [
 
   [
     /^\/patients\/([^/]+)\/notes\/new$/,
-    (m) => {
-      const p = getPatient(m[1]);
+    (m, data, search) => {
+      const p = data.patients[m[1]];
+      const editing = data.notes?.[search?.get("edit")];
       return {
         kind: "title",
         wide: true,
-        back: { href: `/patients/${m[1]}/notes`, label: "Back to visit notes" },
-        title: "Add visit note",
+        back: editing
+          ? { href: `/patients/${m[1]}/notes/${editing.id}`, label: "Back to note" }
+          : { href: `/patients/${m[1]}/notes`, label: "Back to visit notes" },
+        title: editing ? "Edit visit note" : "Add visit note",
         titleStyle: "headline-md",
-        subtitle: `${p?.name} (${p?.code}) · Author: Dr. Karim Ahmed`,
+        subtitle: `${p?.name} (${p?.code}) · Author: ${data.userName || "You"}`,
         subtitleStyle: "caption",
       };
     },
@@ -107,8 +111,8 @@ const MATCHERS = [
 
   [
     /^\/patients\/([^/]+)\/notes\/([^/]+)\/review$/,
-    (m) => {
-      const p = getPatient(m[1]);
+    (m, data) => {
+      const p = data.patients[m[1]];
       return {
         kind: "title",
         wide: true,
@@ -117,15 +121,28 @@ const MATCHERS = [
         titleStyle: "title-lg",
         subtitle: "Human review before AI-extracted facts become active memory",
         subtitleStyle: "caption",
-        actions: [{ label: "Approve all high confidence", variant: "outline-sm" }],
+        actions:
+          data.notes?.[m[2]]?.status === "pending_review"
+            ? [
+                {
+                  label: "Approve all high confidence",
+                  variant: "outline-sm",
+                  type: "submit",
+                  form: "note-review-form",
+                  name: "intent",
+                  value: "approve-high",
+                },
+              ]
+            : undefined,
       };
     },
   ],
 
   [
     /^\/patients\/([^/]+)\/notes\/([^/]+)$/,
-    (m) => {
-      const note = getNote(m[1], m[2]);
+    (m, data) => {
+      const note = data.notes?.[m[2]];
+      const editable = note && ["draft", "failed", "pending_review", "rejected"].includes(note.status);
       return {
         kind: "title",
         wide: true,
@@ -136,17 +153,21 @@ const MATCHERS = [
         subtitle: note?.headerMeta,
         subtitleStyle: "caption",
         actions: [
-          { label: "Edit note", variant: "outline-sm" },
-          { label: "Review extracted facts", href: `/patients/${m[1]}/notes/${m[2]}/review`, variant: "primary-sm" },
-        ],
+          editable && { label: "Edit note", variant: "outline-sm", href: `/patients/${m[1]}/notes/new?edit=${m[2]}` },
+          ["pending_review", "approved", "rejected"].includes(note?.status) && {
+            label: note.status === "pending_review" ? "Review extracted facts" : "View review",
+            href: `/patients/${m[1]}/notes/${m[2]}/review`,
+            variant: "primary-sm",
+          },
+        ].filter(Boolean),
       };
     },
   ],
 
   [
     /^\/patients\/([^/]+)\/memory$/,
-    (m) => {
-      const p = getPatient(m[1]);
+    (m, data) => {
+      const p = data.patients[m[1]];
       return {
         kind: "breadcrumb",
         crumbs: [
@@ -154,15 +175,18 @@ const MATCHERS = [
           { label: p?.name ?? "Patient", href: `/patients/${m[1]}` },
           { label: "Memory" },
         ],
-        actions: [{ label: "Add memory manually", icon: "plus", variant: "primary-sm" }],
+        actions: p?.archived
+          ? undefined
+          : [{ label: "Add memory manually", icon: "plus", href: `/patients/${m[1]}/memory?add=1`, variant: "primary-sm" }],
       };
     },
   ],
 
   [
     /^\/patients\/([^/]+)\/memory\/([^/]+)$/,
-    (m) => {
-      const item = getMemoryItem(m[1], m[2]);
+    (m, data) => {
+      const item = data.memory?.[m[2]];
+      const base = `/patients/${m[1]}/memory/${m[2]}`;
       return {
         kind: "title",
         wide: true,
@@ -176,18 +200,25 @@ const MATCHERS = [
           : [],
         title: item?.title ?? "Memory item",
         titleStyle: "title-lg",
-        actions: [
-          { label: "Edit", variant: "outline-sm" },
-          { label: "Forget item", variant: "danger-sm" },
-        ],
+        actions:
+          item?.statusKey === "forgotten"
+            ? [{ label: "Restore item", variant: "outline-sm", href: `${base}?mode=restore` }]
+            : item?.statusKey === "active"
+              ? [
+                  { label: "Edit", variant: "outline-sm", href: `${base}?mode=edit` },
+                  { label: "Forget item", variant: "danger-sm", href: `${base}?mode=forget` },
+                ]
+              : item
+                ? [{ label: "Forget item", variant: "danger-sm", href: `${base}?mode=forget` }]
+                : undefined,
       };
     },
   ],
 
   [
     /^\/patients\/([^/]+)\/timeline$/,
-    (m) => {
-      const p = getPatient(m[1]);
+    (m, data, search) => {
+      const p = data.patients[m[1]];
       return {
         kind: "title",
         wide: true,
@@ -196,7 +227,11 @@ const MATCHERS = [
         titleStyle: "title-md",
         subtitle: p && patientSub(p),
         subtitleStyle: "mono",
-        checkbox: { label: "Show memory changes", checked: true },
+        checkbox: {
+          label: "Show memory changes",
+          checked: search?.get("changes") !== "0",
+          href: (checked) => `/patients/${m[1]}/timeline${checked ? "" : "?changes=0"}`,
+        },
       };
     },
   ],
@@ -206,8 +241,8 @@ const MATCHERS = [
 
   [
     /^\/patients\/([^/]+)\/chat\/([^/]+)$/,
-    (m) => {
-      const session = getChatSession(m[1], m[2]);
+    (m, data) => {
+      const session = data.chats?.[m[2]];
       return {
         kind: "title",
         wide: true,
@@ -217,18 +252,22 @@ const MATCHERS = [
         titleStyle: "title-lg",
         subtitle: session?.meta,
         subtitleStyle: "caption",
-        actions: [
-          { label: "Rename", variant: "outline-sm" },
-          { label: "Continue session", href: `/patients/${m[1]}/chat`, variant: "primary-sm" },
-        ],
+        actions: !session
+          ? undefined
+          : session.ended
+            ? [{ label: "Start new session", href: `/patients/${m[1]}/chat?new=1`, variant: "primary-sm" }]
+            : [
+                { label: "End session", variant: "outline-sm", type: "submit", form: "end-session-form" },
+                { label: "Continue session", href: `/patients/${m[1]}/chat?session=${m[2]}`, variant: "primary-sm" },
+              ],
       };
     },
   ],
 
   [
     /^\/patients\/([^/]+)\/follow-ups$/,
-    (m) => {
-      const p = getPatient(m[1]);
+    (m, data) => {
+      const p = data.patients[m[1]];
       return {
         kind: "title",
         wide: true,
@@ -237,37 +276,47 @@ const MATCHERS = [
         titleStyle: "title-md",
         subtitle: p && patientSub(p),
         subtitleStyle: "mono",
-        actions: [{ label: "Add follow-up", icon: "plus", variant: "primary" }],
+        actions: p?.archived
+          ? undefined
+          : [{ label: "Add follow-up", icon: "plus", href: `/patients/${m[1]}/follow-ups?add=1`, variant: "primary" }],
       };
     },
   ],
 
   [
     /^\/follow-ups$/,
-    () => ({
-      kind: "title",
-      title: "Follow-ups",
-      titleStyle: "headline-lg",
-      toggles: [
-        { label: "List view", active: true },
-        { label: "Week view", active: false },
-      ],
-    }),
+    (_m, _data, search) => {
+      const week = search?.get("range") === "week";
+      return {
+        kind: "title",
+        title: "Follow-ups",
+        titleStyle: "headline-lg",
+        toggles: [
+          { label: "List view", active: !week, href: "/follow-ups" },
+          { label: "Week view", active: week, href: "/follow-ups?range=week" },
+        ],
+      };
+    },
   ],
 
   [/^\/search$/, () => ({ kind: "search" })],
 
   [
     /^\/audit$/,
-    () => ({
-      kind: "title",
-      wrap: true,
-      title: "Audit log",
-      titleStyle: "headline-lg",
-      subtitle: "Every change to patient memory is recorded.",
-      subtitleStyle: "caption",
-      actions: [{ label: "Export CSV", icon: "download", variant: "outline" }],
-    }),
+    (_m, _data, search) => {
+      const params = new URLSearchParams(search?.toString() ?? "");
+      params.delete("page");
+      params.set("format", "csv");
+      return {
+        kind: "title",
+        wrap: true,
+        title: "Audit log",
+        titleStyle: "headline-lg",
+        subtitle: "Every change to patient memory is recorded.",
+        subtitleStyle: "caption",
+        actions: [{ label: "Export CSV", icon: "download", variant: "outline", href: `/api/audit?${params}`, download: true }],
+      };
+    },
   ],
 
   [
@@ -280,7 +329,7 @@ const MATCHERS = [
       titleStyle: "title-md",
       subtitle: "Context Engineering & Persistent Memory Proof",
       subtitleStyle: "caption",
-      actions: [{ label: "Reset demo data", variant: "outline-sm" }],
+      actions: [{ label: "Reset demo data", variant: "outline-sm", type: "submit", form: "demo-reset-form" }],
     }),
   ],
 
@@ -305,7 +354,7 @@ const MATCHERS = [
       wide: true,
       title: "Settings",
       titleStyle: "headline-md",
-      actions: [{ label: "Save changes", variant: "primary-md" }],
+      actions: [{ label: "Save changes", variant: "primary-md", type: "submit", form: "profile-settings-form" }],
     }),
   ],
 
@@ -321,11 +370,12 @@ const MATCHERS = [
   ],
 ];
 
-export function getPageChrome(pathname) {
+/** `search` (optional) is the URLSearchParams of the current URL. */
+export function getPageChrome(pathname, data = NO_DATA, search = null) {
   const path = pathname.replace(/\/+$/, "") || "/";
   for (const [pattern, build] of MATCHERS) {
     const match = path.match(pattern);
-    if (match) return build(match);
+    if (match) return build(match, data, search);
   }
   return { kind: "none" };
 }

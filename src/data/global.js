@@ -135,11 +135,11 @@ export const dataModel = [
   ["patients", "id, clinic_id, full_name, dob, sex, patient_code, primary_doctor_id"],
   ["visit_notes", "id, patient_id, author_id, note_type, raw_text, extraction_status"],
   ["memory_items", "id, patient_id, category, fact_text, status, confidence, source_note_id"],
-  ["memory_history", "id, memory_id, actor_id, change_type, previous_text, new_text, reason, created_at"],
-  ["chat_sessions", "id, patient_id, title, created_by, session_label, created_at"],
-  ["chat_messages", "id, session_id, role, content, cited_memory_ids, retrieved_count, created_at"],
+  ["memory_revisions", "id, memory_id, actor_id, change_type, previous_text, new_text, reason, created_at"],
+  ["chat_sessions", "id, patient_id, title, created_by, session_label, ended_at, created_at"],
+  ["chat_messages", "id, session_id, role, content, citations, retrieved_memory_ids, retrieved_count, created_at"],
   ["follow_ups", "id, patient_id, owner_id, description, due_date, priority, status, source_note_id"],
-  ["audit_log", "id, actor_id, patient_id, memory_id, action, before_json, after_json"],
+  ["audit_logs", "id, actor_id, patient_id, memory_id, action, before_json, after_json"],
 ];
 
 // --- Settings (Stitch 27, 28) -----------------------------------------------
