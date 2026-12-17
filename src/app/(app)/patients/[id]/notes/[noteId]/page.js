@@ -1,16 +1,14 @@
 import { notFound } from "next/navigation";
 import { NoteDetail } from "@/components/notes/NoteViews";
-import { getNote, notes } from "@/data/clinical";
-
-export function generateStaticParams() {
-  return notes.map((n) => ({ id: n.patientId, noteId: n.id }));
-}
+import { getNoteDetail, loadNote } from "@/lib/db/notes";
+import { loadTabPatient } from "@/lib/db/patient-tabs";
 
 export const metadata = { title: "Visit note · Clinic Decision Memory" };
 
 export default async function NoteDetailPage({ params }) {
   const { id, noteId } = await params;
-  const note = getNote(id, noteId);
-  if (!note) notFound();
-  return <NoteDetail note={note} />;
+  const { ctx, patient } = await loadTabPatient(id);
+  const row = await loadNote(ctx, noteId, patient.id);
+  if (!row) notFound();
+  return <NoteDetail patientId={id} note={await getNoteDetail(ctx, row)} />;
 }

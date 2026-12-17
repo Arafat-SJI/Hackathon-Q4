@@ -1,11 +1,9 @@
 import Link from "next/link";
+import PatientsToolbar from "@/components/patients/PatientsToolbar";
 import Avatar from "@/components/ui/Avatar";
 import Badge from "@/components/ui/Badge";
+import Button from "@/components/ui/Button";
 import DataTable from "@/components/ui/DataTable";
-import Icon from "@/components/ui/Icon";
-import { patients } from "@/data/patients";
-
-const filters = ["Has allergies", "Pending review", "Overdue follow-ups"];
 
 const columns = [
   {
@@ -65,36 +63,72 @@ const columns = [
   { key: "last", label: "Last visit", cell: (p) => p.lastVisit, className: "text-light-on-surface-subtle" },
 ];
 
+function pageHref({ query, filters, page }) {
+  const search = new URLSearchParams();
+  if (query) search.set("q", query);
+  if (filters.length) search.set("filter", filters.join(","));
+  if (page > 1) search.set("page", String(page));
+  const qs = search.toString();
+  return qs ? `/patients?${qs}` : "/patients";
+}
+
 /** Search, filter chips and the responsive patients table (Stitch screen 08). */
-export default function PatientsList() {
+export default function PatientsList({ patients, total, page, pageSize, query = "", filters = [] }) {
+  const searching = Boolean(query) || filters.length > 0;
+  const lastPage = Math.max(1, Math.ceil(total / pageSize));
+  const first = total ? (page - 1) * pageSize + 1 : 0;
+  const last = Math.min(total, page * pageSize);
+
   return (
     <>
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-gutter-sm">
-        <div className="flex-1 max-w-md relative">
-          <Icon
-            name="search"
-            className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-light-on-surface-subtle"
-          />
-          <input
-            type="search"
-            aria-label="Search patients"
-            placeholder="Search by name, ID, or phone…"
-            className="w-full min-h-11 pl-9 pr-3 py-2 rounded border border-light-outline-strong bg-light-surface text-body-md focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
-          />
+      <PatientsToolbar />
+      {patients.length ? (
+        <DataTable columns={columns} rows={patients} variant="boxed" caption="Patients" />
+      ) : (
+        <div className="bg-light-surface border border-light-outline rounded-lg p-gutter-xl shadow-sm flex flex-col items-center gap-gutter-sm text-center">
+          <h2 className="font-title text-title-md text-light-on-surface">
+            {searching ? "No patients match your search" : "No patients yet"}
+          </h2>
+          <p className="text-body-md text-light-on-surface-subtle">
+            {searching
+              ? "Try a different name, patient ID or phone number, or clear the filters."
+              : "Add your first patient to start building their memory."}
+          </p>
+          {searching ? (
+            <Button href="/patients" variant="outline-md">
+              Clear search
+            </Button>
+          ) : (
+            <Button href="/patients/new" variant="primary-lg" icon="user-plus">
+              Add patient
+            </Button>
+          )}
         </div>
-        <div className="flex flex-wrap items-center gap-gutter-xs">
-          {filters.map((label) => (
-            <button
-              key={label}
-              type="button"
-              className="px-3 py-2 min-h-10 rounded border border-light-outline bg-light-surface text-label-md text-light-on-surface"
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
-      <DataTable columns={columns} rows={patients} variant="boxed" caption="Patients" />
+      )}
+      {total > 0 ? (
+        <nav
+          aria-label="Pagination"
+          className="flex flex-col sm:flex-row items-center justify-between gap-gutter-sm text-body-md text-light-on-surface-subtle"
+        >
+          <p>
+            Showing {first}–{last} of {total} patients
+          </p>
+          {lastPage > 1 ? (
+            <div className="flex items-center gap-gutter-xs">
+              {page > 1 ? (
+                <Button href={pageHref({ query, filters, page: page - 1 })} variant="outline-sm">
+                  Previous
+                </Button>
+              ) : null}
+              {page < lastPage ? (
+                <Button href={pageHref({ query, filters, page: page + 1 })} variant="outline-sm">
+                  Next
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
+        </nav>
+      ) : null}
     </>
   );
 }

@@ -7,18 +7,8 @@ import Card from "@/components/ui/Card";
 import DataTable from "@/components/ui/DataTable";
 import Icon from "@/components/ui/Icon";
 import SpotCard from "@/components/ui/SpotCard";
-import {
-  memoryBars,
-  primaryKpis,
-  qualityKpis,
-  recentActivity,
-  recentPatientRows,
-  reviewItems,
-  upcomingFollowUps,
-} from "@/data/dashboard";
-import { getPatient } from "@/data/patients";
 
-export function PrimaryKpis() {
+export function PrimaryKpis({ primaryKpis }) {
   return (
     <section aria-label="Key metrics" className="grid grid-cols-2 lg:grid-cols-4 gap-gutter-md">
       {primaryKpis.map((kpi) => (
@@ -37,7 +27,7 @@ export function PrimaryKpis() {
   );
 }
 
-export function QualityKpis() {
+export function QualityKpis({ qualityKpis }) {
   return (
     <section aria-label="Quality metrics" className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
       {qualityKpis.map((kpi) => (
@@ -70,14 +60,19 @@ export function QualityKpis() {
   );
 }
 
-export function NeedsReview() {
+export function NeedsReview({ reviewItems, total }) {
   return (
     <Card as="section" className="lg:col-span-7 flex flex-col gap-gutter-md">
       <div className="flex items-center justify-between">
         <h2 className="font-title text-title-lg text-light-on-surface">Needs your review</h2>
-        <Badge tone="warning">4 pending</Badge>
+        <Badge tone={total ? "warning" : "success"}>{total ? `${total} pending` : "All clear"}</Badge>
       </div>
       <div className="flex flex-col gap-gutter-sm">
+        {reviewItems.length ? null : (
+          <p className="text-body-md text-light-on-surface-subtle">
+            Nothing is waiting for review. Facts extracted from visit notes will appear here.
+          </p>
+        )}
         {reviewItems.map((item) => (
           <div
             key={item.id}
@@ -94,7 +89,7 @@ export function NeedsReview() {
               <span className="text-caption text-light-on-surface-subtle">{item.source}</span>
             </div>
             <Button
-              href={`/patients/${item.patientId}/notes/handoff-dec-15/review`}
+              href={item.href}
               variant="primary-sm"
               className="self-start sm:self-center shrink-0"
             >
@@ -107,7 +102,7 @@ export function NeedsReview() {
   );
 }
 
-export function UpcomingFollowUps() {
+export function UpcomingFollowUps({ upcomingFollowUps }) {
   const columns = [
     { key: "patient", label: "Patient", className: "font-medium text-light-on-surface" },
     { key: "reason", label: "Reason", className: "text-light-on-surface-subtle" },
@@ -132,15 +127,20 @@ export function UpcomingFollowUps() {
           View all follow-ups
         </Link>
       </div>
-      <DataTable columns={columns} rows={upcomingFollowUps} caption="Upcoming follow-ups" />
+      {upcomingFollowUps.length ? (
+        <DataTable columns={columns} rows={upcomingFollowUps} caption="Upcoming follow-ups" />
+      ) : (
+        <p className="text-body-md text-light-on-surface-subtle">No open follow-ups.</p>
+      )}
     </Card>
   );
 }
 
-export function RecentActivity() {
+export function RecentActivity({ recentActivity }) {
   return (
     <Card as="section" className="lg:col-span-5 flex flex-col gap-gutter-md">
       <h2 className="font-title text-title-lg text-light-on-surface">Recent activity</h2>
+      {recentActivity.length ? null : <p className="text-body-md text-light-on-surface-subtle">No activity yet.</p>}
       <ul className="flex flex-col gap-gutter-sm">
         {recentActivity.map((item) => (
           <li
@@ -175,8 +175,7 @@ export function RecentActivity() {
   );
 }
 
-export function RecentPatients() {
-  const rows = recentPatientRows.map((r) => ({ ...r, patient: getPatient(r.id) }));
+export function RecentPatients({ recentPatientRows: rows }) {
   const columns = [
     {
       key: "patient",
@@ -211,12 +210,16 @@ export function RecentPatients() {
           View all
         </Link>
       </div>
-      <DataTable columns={columns} rows={rows} caption="Recent patients" />
+      {rows.length ? (
+        <DataTable columns={columns} rows={rows} caption="Recent patients" />
+      ) : (
+        <p className="text-body-md text-light-on-surface-subtle">No patients yet. Add your first patient to get started.</p>
+      )}
     </Card>
   );
 }
 
-export function MemoryChart() {
+export function MemoryChart({ memoryBars }) {
   return (
     <Card as="section" className="lg:col-span-5 flex flex-col gap-gutter-md">
       <div className="flex items-center justify-between gap-gutter-sm">

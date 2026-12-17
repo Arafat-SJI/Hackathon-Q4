@@ -16,7 +16,7 @@ const TABS = [
  * Persistent patient context: allergy alert, identity, quick actions and the
  * scrollable tab strip (Stitch screen 10).
  */
-export default function PatientHeader({ patient, active = "overview" }) {
+export default function PatientHeader({ patient, active = "overview", showAllergyBanner = true }) {
   const base = `/patients/${patient.id}`;
   return (
     <section
@@ -24,7 +24,7 @@ export default function PatientHeader({ patient, active = "overview" }) {
       className="bg-light-surface border-b border-light-outline px-gutter-md lg:px-gutter-lg pt-gutter-lg"
     >
       <div className="max-w-7xl mx-auto flex flex-col gap-gutter-md">
-        {patient.allergyBanner ? (
+        {patient.allergyBanner && showAllergyBanner ? (
           <div
             role="alert"
             className="flex items-center justify-between gap-gutter-sm px-gutter-md py-2.5 rounded-md bg-danger-container border border-danger/30 text-on-danger-container"
@@ -33,7 +33,9 @@ export default function PatientHeader({ patient, active = "overview" }) {
               <Icon name="alert-triangle" className="w-4 h-4 text-danger shrink-0" />
               <span className="text-label-lg">{patient.allergyBanner}</span>
             </div>
-            <span className="px-2 py-0.5 rounded-full bg-light-surface text-danger text-label-sm">Verified</span>
+            <span className="px-2 py-0.5 rounded-full bg-light-surface text-danger text-label-sm">
+              {patient.allergiesVerified ? "Verified" : "Unverified"}
+            </span>
           </div>
         ) : null}
 
@@ -48,7 +50,7 @@ export default function PatientHeader({ patient, active = "overview" }) {
                 </span>
               </div>
               <p className="text-body-md text-light-on-surface-subtle">
-                {patient.age} years old · {patient.sexLabel} · Primary: {patient.doctor}
+                {typeof patient.age === "number" ? `${patient.age} years old` : "Age not recorded"} · {patient.sexLabel} · Primary: {patient.doctor}
               </p>
             </div>
           </div>

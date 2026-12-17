@@ -1,0 +1,21 @@
+---
+description: Clinic Decision Memory project rules — architecture source of truth, JavaScript only, UI preservation, secrets, phase scope.
+alwaysApply: true
+---
+
+# Clinic Decision Memory — Project Rules
+
+1. **Read first:** [ARCHITECTURE.md](../../ARCHITECTURE.md) is the single source of truth (schema, RLS, API contracts, 30-route map, 5-phase roadmap, budget rules). Also read [AGENTS.md](../../AGENTS.md) for Next.js 16 specifics and the relevant skills in .cursor/skills/:
+   - .cursor/skills/nextjs-app-router-js/SKILL.md
+   - .cursor/skills/supabase-clinic-backend/SKILL.md
+   - .cursor/skills/clinic-ai-memory-budget/SKILL.md
+   - .cursor/skills/clinic-ui-preservation/SKILL.md
+2. **JavaScript only.** Never create .ts or .tsx files, never add TypeScript config. Use .js, .jsx (React Bits only) and .mjs. Use JSDoc if types help.
+3. **Preserve the Stitch-built responsive UI and React Bits components.** Wire data and behavior into existing components; do not redesign, restyle, or replace layouts, tokens, icons or animations.
+4. **Protect secrets.** Never print, log, commit, or hard-code values from .env / .env.local (Supabase keys, service role key, SUPABASE_ACCESS_TOKEN, OPENAI_API_KEY). Service role and OpenAI keys are server-only.
+5. **Stay inside the requested phase.** Implement only the phase named in the prompt (see ARCHITECTURE.md section 15). Do not start later phases; do not undo earlier phases. Update the Phase Status table in ARCHITECTURE.md when the phase is done.
+6. **OpenAI budget:** $5 total. Follow ARCHITECTURE.md section 4 — gpt-4o-mini / text-embedding-3-small only, explicit output caps, no AI calls on page load or render.
+7. **Database changes** go through numbered SQL files in supabase/migrations/ applied by scripts/apply-migrations.mjs. Never edit an applied migration.
+8. **Finish each phase** with npm run lint and npm run build passing, and verify migrations/APIs where relevant.
+
+- **Zero AI tokens in tests**: Never make live OpenAI API calls during automated tests, smoke tests, or verification. Always mock/stub AI functions or use seeded/cached responses when testing. Live OpenAI calls happen only when the human user explicitly triggers them in the running app.

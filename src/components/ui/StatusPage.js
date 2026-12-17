@@ -7,7 +7,17 @@ const TONES = {
 };
 
 /** Centered standalone message used by the 404 and access-denied screens. */
-export default function StatusPage({ tone = "primary", icon, code, title, children }) {
+export default function StatusPage({
+  tone = "primary",
+  icon,
+  code,
+  title,
+  children,
+  actionHref = "/dashboard",
+  actionLabel = "Back to dashboard",
+  secondaryHref,
+  secondaryLabel,
+}) {
   const t = TONES[tone];
   return (
     <main className="flex-1 flex flex-col items-center justify-center p-gutter-md text-center">
@@ -18,9 +28,14 @@ export default function StatusPage({ tone = "primary", icon, code, title, childr
         <span className={`font-mono text-mono-sm ${t.code}`}>{code}</span>
         <h1 className="font-headline text-headline-lg text-light-on-surface">{title}</h1>
         <p className="text-body-md text-light-on-surface-subtle">{children}</p>
-        <Button variant="primary-lg" icon="arrow-left" href="/dashboard">
-          Back to dashboard
+        <Button variant="primary-lg" icon="arrow-left" href={actionHref}>
+          {actionLabel}
         </Button>
+        {secondaryHref ? (
+          <Button variant="ghost" href={secondaryHref}>
+            {secondaryLabel}
+          </Button>
+        ) : null}
       </div>
     </main>
   );
